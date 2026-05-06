@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Device {
+  id              Int         @id @default(autoincrement())
+  name            String
+  ipAddress       String      @unique
+  type            String
+  location        String?
+  status          String      @default("unknown")
+  remarks         String?
+  deviceName      String?
+  username        String?
+  password        String?
+  wifiPassword    String?
+  connectedToIp   String?
+  connectedToName String?
+  buildingId      Int?
+  officeId        Int?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  logs            StatusLog[]
+}
+
+model StatusLog {
+  id        Int      @id @default(autoincrement())
+  deviceId  Int
+  device    Device   @relation(fields: [deviceId], references: [id])
+  status    String
+  message   String?
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  role      String   @default("viewer")
+  createdAt DateTime @default(now())
+}
+
+model Building {
+  id        Int                 @id @default(autoincrement())
+  name      String              @unique
+  location  String?
+  category  String?
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+  offices   Office[]
+  equipment BuildingEquipment[]
+}
+
+model BuildingCategory {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model Office {
+  id           Int        @id @default(autoincrement())
+  name         String
+  buildingId   Int
+  building     Building   @relation(fields: [buildingId], references: [id])
+  floor        String?
+  ipAddress    String?
+  deviceStatus String?    @default("unknown")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  employees    Employee[]
+}
+
+model BuildingEquipment {
+  id         Int      @id @default(autoincrement())
+  buildingId Int
+  building   Building @relation(fields: [buildingId], references: [id])
+  type       String
+  name       String
+  ipAddress  String?
+  status     String   @default("unknown")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Employee {
+  id            Int      @id @default(autoincrement())
+  fullName      String
+  position      String?
+  employeeId    String?
+  email         String?
+  contactNumber String?
+  macAddress    String?
+  ipAddress     String?
+  switchPost    String?
+  deviceStatus  String?  @default("unknown")
+  officeId      Int
+  office        Office   @relation(fields: [officeId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
